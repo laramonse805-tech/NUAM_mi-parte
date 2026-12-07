@@ -1,0 +1,13 @@
+asgiref==3.13.0
+cffi==2.1.1
+cryptography==51.0.1
+Django==5.2.20
+dnspython==2.9.2
+gunicorn==27.0.1
+oracledb==26.2.0
+pycparser==3.12
+pymongo==4.20.2
+python-dotenv==1.2.4
+sqlparse==0.6.1
+typing_extensions==4.16.0
+tzdata==2026.6

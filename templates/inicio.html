@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block miga %}Inicio{% endblock %}
+{% block contenido %}
+<section class="heroe">
+  <div class="ceja">PLATAFORMA NUAM</div>
+  <h1>Buenos días, {{ user.first_name|default:user.username }}</h1>
+  {% if user.corredor %}
+  <p>Resumen de calificaciones tributarias de {{ user.corredor.nombre }} para el ejercicio {{ ejercicio }}.</p>
+  {% else %}
+  <p>Resumen de actividad tributaria registrada en los corredores.</p>
+  {% endif %}
+</section>
+
+{% if user.corredor %}
+<div class="cifras">
+  <div class="cifra"><div class="lbl">Calificaciones {{ ejercicio }}</div><div class="val">{{ total_ejercicio }}</div></div>
+  <div class="cifra"><div class="lbl">Registros vigentes</div><div class="val">{{ total_vigentes }}</div></div>
+  <div class="cifra"><div class="lbl">Última actualización</div><div class="val fecha">{% if ultima %}{{ ultima|date:"d-m-Y" }}{% else %}—{% endif %}</div></div>
+</div>
+{% endif %}
+
+<h2 class="seccion">Accesos rápidos</h2>
+<div class="accesos">
+  {% if user.es_operador %}
+  <a class="acceso" href="{% url 'calificaciones:lista' %}"><div class="icono">{% include "_icono.html" with nombre="filtro" %}</div><strong>Consultar calificaciones</strong><span>Revisar registros del ejercicio</span></a>
+  <a class="acceso" href="{% url 'calificaciones:ingreso' %}"><div class="icono">{% include "_icono.html" with nombre="editar" %}</div><strong>Nuevo ingreso manual</strong><span>Registrar factores tributarios</span></a>
+  <a class="acceso" href="{% url 'pendiente-carga' %}"><div class="icono">{% include "_icono.html" with nombre="subir" %}</div><strong>Carga masiva CSV</strong><span>Procesar registros desde un archivo</span></a>
+  {% elif user.es_revision %}
+  <a class="acceso" href="{% url 'calificaciones:lista' %}"><div class="icono">{% include "_icono.html" with nombre="filtro" %}</div><strong>Revisar calificaciones</strong><span>Consultar registros vigentes</span></a>
+  <a class="acceso" href="{% url 'pendiente-historico' %}"><div class="icono">{% include "_icono.html" with nombre="historial" %}</div><strong>Consultar histórico</strong><span>Explorar ejercicios anteriores</span></a>
+  <a class="acceso" href="{% url 'pendiente-log' %}"><div class="icono">{% include "_icono.html" with nombre="registro" %}</div><strong>Registro de cambios</strong><span>Revisar operaciones del corredor</span></a>
+  {% else %}
+  <a class="acceso" href="{% url 'pendiente-log' %}"><div class="icono">{% include "_icono.html" with nombre="registro" %}</div><strong>Abrir registro de cambios</strong><span>Consultar operaciones de los corredores</span></a>
+  {% endif %}
+</div>
+{% endblock %}

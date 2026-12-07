@@ -1,0 +1,81 @@
+name: nuam-fase1
+
+services:
+  web:
+    build: .
+    image: nuam-web:0.1.0
+    environment:
+      DJANGO_SECRET_KEY: ${DJANGO_SECRET_KEY:?Ejecuta python scripts/init_env.py}
+      DJANGO_DEBUG: ${DJANGO_DEBUG:-false}
+      DJANGO_ALLOWED_HOSTS: ${DJANGO_ALLOWED_HOSTS:-localhost,127.0.0.1,[::1]}
+      DJANGO_CSRF_TRUSTED_ORIGINS: ${DJANGO_CSRF_TRUSTED_ORIGINS:-http://localhost:8000,http://127.0.0.1:8000}
+      ORACLE_DSN: ${ORACLE_DSN:-host.docker.internal:1521/FREEPDB1}
+      ORACLE_USER: ${ORACLE_USER:-}
+      ORACLE_PASSWORD: ${ORACLE_PASSWORD:-}
+      ORACLE_CONNECT_TIMEOUT_SECONDS: ${ORACLE_CONNECT_TIMEOUT_SECONDS:-5}
+      MONGO_HOST: mongo
+      MONGO_PORT: "27017"
+      MONGO_DATABASE: ${MONGO_DATABASE:-nuam_validaciones}
+      MONGO_APP_USER: ${MONGO_APP_USER:-nuam_app}
+      MONGO_APP_PASSWORD: ${MONGO_APP_PASSWORD:?Ejecuta python scripts/init_env.py}
+      MONGO_TIMEOUT_MS: ${MONGO_TIMEOUT_MS:-3000}
+    ports:
+      - "127.0.0.1:${WEB_PORT:-8000}:8000"
+    depends_on:
+      mongo:
+        condition: service_healthy
+    networks:
+      - app
+      - datos
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health/live/', timeout=3).read()"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+      start_period: 15s
+
+  mongo:
+    image: mongo:8.0.38-noble@sha256:b68f7563557c06f67743c3b8387a4a43773134507bcb93bd991cf05409c7e88b
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: ${MONGO_ROOT_USER:-nuam_local_admin}
+      MONGO_INITDB_ROOT_PASSWORD: ${MONGO_ROOT_PASSWORD:?Ejecuta python scripts/init_env.py}
+      MONGO_INITDB_DATABASE: ${MONGO_DATABASE:-nuam_validaciones}
+      MONGO_APP_USER: ${MONGO_APP_USER:-nuam_app}
+      MONGO_APP_PASSWORD: ${MONGO_APP_PASSWORD:?Ejecuta python scripts/init_env.py}
+    volumes:
+      - mongo_data:/data/db
+      - mongo_config:/data/configdb
+      - ./docker/mongo/init-user.js:/docker-entrypoint-initdb.d/10-init-user.js:ro
+    networks:
+      - datos
+    healthcheck:
+      test:
+        - CMD
+        - mongosh
+        - --quiet
+        - --eval
+        - "const d = db.getSiblingDB(process.env.MONGO_INITDB_DATABASE); if (!d.auth(process.env.MONGO_APP_USER, process.env.MONGO_APP_PASSWORD)) { quit(1); } quit(d.runCommand({ping: 1}).ok === 1 ? 0 : 1);"
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 30s
+    security_opt:
+      - no-new-privileges:true
+
+networks:
+  app:
+  datos:
+    internal: true
+
+volumes:
+  mongo_data:
+  mongo_config:

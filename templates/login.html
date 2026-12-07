@@ -1,0 +1,23 @@
+{% load static %}<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ingresar · nuam</title>
+  <link rel="stylesheet" href="{% static 'css/nuam.css' %}">
+</head>
+<body class="pantalla-login">
+  <div class="caja-login">
+    <div class="marca-login marca"><div class="logo">nuam<span>.</span></div><div class="lema">MERCADOS FINANCIEROS</div></div>
+    <form class="tarjeta" method="post" novalidate>
+      {% csrf_token %}
+      <h2>Mantenedor de Calificaciones Tributarias</h2>
+      {% if form.non_field_errors %}<div class="aviso aviso-error">Usuario o contraseña incorrectos.</div>{% endif %}
+      <div class="campo"><label for="id_username">Usuario</label><input type="text" name="username" id="id_username" value="{{ form.username.value|default:'' }}" autocomplete="username" required autofocus></div>
+      <div class="campo" style="margin-top:14px"><label for="id_password">Contraseña</label><input type="password" name="password" id="id_password" autocomplete="current-password" required></div>
+      <input type="hidden" name="next" value="{{ next }}">
+      <div class="acciones" style="margin-top:22px"><button class="btn btn-primario" type="submit">Ingresar</button></div>
+    </form>
+  </div>
+</body>
+</html>

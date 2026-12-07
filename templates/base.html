@@ -1,0 +1,60 @@
+{% load static %}<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block titulo_pagina %}Mantenedor de Calificaciones Tributarias{% endblock %} · nuam</title>
+  <link rel="stylesheet" href="{% static 'css/nuam.css' %}">
+</head>
+<body>
+<div class="app">
+  <aside class="lateral">
+    <div class="marca">
+      <div class="logo">nuam<span>.</span></div>
+      <div class="lema">MERCADOS FINANCIEROS</div>
+    </div>
+    <div class="etiqueta">ESPACIO DE TRABAJO</div>
+    <nav>
+      <ul class="menu">
+        {% for item in menu_items %}
+        <li><a href="{{ item.url }}" class="{% if item.clave == seccion %}activo{% endif %}"{% if item.clave == seccion %} aria-current="page"{% endif %}>{% include "_icono.html" with nombre=item.icono %}{{ item.texto }}</a></li>
+        {% endfor %}
+      </ul>
+    </nav>
+    <div class="pie">Mantenedor de Calificaciones Tributarias<br>nuam · Plataforma de gestión</div>
+  </aside>
+
+  <div class="principal">
+    <header class="cabecera">
+      <div class="migas">
+        <a href="{% url 'inicio' %}">nuam</a><span class="sep">/</span><a href="{% url 'inicio' %}">Mantenedor tributario</a><span class="sep">/</span><strong>{% block miga %}Inicio{% endblock %}</strong>
+      </div>
+      <div class="usuario">
+        <div class="avatar">{{ user.iniciales }}</div>
+        <div>
+          <div class="nombre">{{ user.get_full_name|default:user.username }}</div>
+          {% if user.corredor %}<div class="corredor">{{ user.corredor.nombre }}</div>{% endif %}
+        </div>
+        <span class="rol rol-{{ user.rol }}">{{ user.get_rol_display }}</span>
+        <form method="post" action="{% url 'logout' %}" id="form-salir">
+          {% csrf_token %}
+          <select class="selector-usuario" aria-label="Sesión" data-salir>
+            <option selected>{{ user.get_full_name|default:user.username }}</option>
+            <option value="salir">Cerrar sesión</option>
+          </select>
+        </form>
+      </div>
+    </header>
+
+    <main class="contenido">
+      {% if messages %}
+        {% for m in messages %}<div class="aviso {% if m.tags == 'success' %}aviso-ok{% elif m.tags == 'error' %}aviso-error{% else %}aviso-info{% endif %}" role="status">{{ m }}</div>{% endfor %}
+      {% endif %}
+      {% block contenido %}{% endblock %}
+      <div class="pie-pagina">nuam · Mantenedor de Calificaciones Tributarias · Datos de demostración</div>
+    </main>
+  </div>
+</div>
+<script src="{% static 'js/nuam.js' %}"></script>
+</body>
+</html>

@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% block miga %}Calificaciones{% endblock %}
+{% block contenido %}
+<div class="ceja">MANTENEDOR TRIBUTARIO / CALIFICACIONES</div>
+<h1 class="titulo">Calificaciones</h1>
+<p class="subtitulo">Consulta de registros tributarios del corredor.</p>
+
+<form class="tarjeta" method="get">
+  <h2>Filtros de búsqueda</h2>
+  <div class="rejilla rejilla-4">
+    <div class="campo"><label for="f-ejercicio">Ejercicio</label>
+      <select id="f-ejercicio" name="ejercicio">
+        <option value="todos"{% if filtros.ejercicio == "todos" %} selected{% endif %}>Todos</option>
+        {% for a in opciones_ejercicio %}<option value="{{ a }}"{% if filtros.ejercicio == a|stringformat:"s" %} selected{% endif %}>{{ a }}</option>{% endfor %}
+      </select></div>
+    <div class="campo"><label for="f-mercado">Mercado</label>
+      <select id="f-mercado" name="mercado">
+        <option value="">Todos</option>
+        {% for v, t in opciones_mercado %}<option value="{{ v }}"{% if filtros.mercado == v %} selected{% endif %}>{{ t }}</option>{% endfor %}
+      </select></div>
+    <div class="campo"><label for="f-instrumento">Instrumento</label>
+      <select id="f-instrumento" name="instrumento">
+        <option value="">Todos</option>
+        {% for i in opciones_instrumento %}<option{% if filtros.instrumento == i %} selected{% endif %}>{{ i }}</option>{% endfor %}
+      </select></div>
+    <div class="campo"><label for="f-origen">Origen</label>
+      <select id="f-origen" name="origen">
+        <option value="">Todos</option>
+        {% for v, t in opciones_origen %}<option value="{{ v }}"{% if filtros.origen == v %} selected{% endif %}>{{ t }}</option>{% endfor %}
+      </select></div>
+  </div>
+  <div class="acciones" style="margin-top:13px">
+    <button class="btn btn-primario" type="submit">Aplicar filtros</button>
+  </div>
+</form>
+
+<section class="tarjeta">
+  <h2>Resultados <span class="cuenta">({{ filas|length }})</span></h2>
+  <div class="tabla-envoltura">
+    <table class="tabla">
+      <thead>
+        <tr>
+          <th>Instrumento</th><th>Ejercicio</th><th>Mercado</th><th>Origen</th><th>Factor afecto</th><th>Factor exento</th><th>Estado</th><th>Versión</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for fila in filas %}{% with c=fila.cal %}
+        <tr>
+          <td><div class="inst">{{ c.instrumento }}</div><div class="sub">{{ c.fecha_pago|date:"d-m-Y" }}</div></td>
+          <td>{{ c.ejercicio }}</td>
+          <td>{{ c.get_mercado_display }}</td>
+          <td>{{ c.origen_texto }}</td>
+          <td class="factor{% if c.factores_editados %} editado{% endif %}"{% if c.factores_editados %} title="Editado manualmente"{% endif %}>{{ fila.factor_afecto|default:"—" }}</td>
+          <td class="factor{% if c.factores_editados %} editado{% endif %}"{% if c.factores_editados %} title="Editado manualmente"{% endif %}>{{ fila.factor_exento|default:"—" }}</td>
+          <td><span class="insignia insignia-{{ c.estado }}">{{ c.get_estado_display }}</span></td>
+          <td>v{{ c.version }}</td>
+        </tr>
+        {% endwith %}{% empty %}
+        <tr><td class="vacio" colspan="8">No se encontraron calificaciones.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}

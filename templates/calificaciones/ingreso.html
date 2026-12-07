@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block miga %}Ingreso manual{% endblock %}
+{% block contenido %}
+<div class="ceja">MANTENEDOR TRIBUTARIO / INGRESO MANUAL</div>
+<h1 class="titulo">Ingreso manual</h1>
+<p class="subtitulo">Registra una calificación tributaria para {{ user.corredor.nombre }}.</p>
+
+<form method="post" novalidate id="form-ingreso">
+  {% csrf_token %}
+  <input type="hidden" name="montos_calculados" value="{{ form.firma }}">
+
+  <section class="tarjeta">
+    <h2>Datos básicos</h2>
+    <div class="rejilla rejilla-3">
+      {% for c in form.campos_basicos %}
+      <div class="campo{% if c.error %} invalido{% endif %}">
+        <label for="{{ c.campo.id_for_label }}">{{ c.campo.label }}</label>
+        {{ c.campo }}
+        {% if c.error %}<div class="error">{{ c.error }}</div>{% endif %}
+      </div>
+      {% endfor %}
+    </div>
+  </section>
+
+  <section class="tarjeta">
+    <h2>Composición tributaria</h2>
+    <div class="pestanas" role="tablist" data-pestanas>
+      <button type="button" role="tab" data-pestana="montos" class="{% if form.pestana == 'montos' %}activa{% endif %}" aria-selected="{% if form.pestana == 'montos' %}true{% else %}false{% endif %}">Por montos</button>
+      <button type="button" role="tab" data-pestana="factores" class="{% if form.pestana == 'factores' %}activa{% endif %}" aria-selected="{% if form.pestana == 'factores' %}true{% else %}false{% endif %}">Factores directos</button>
+    </div>
+
+    <div class="panel" data-panel="montos" role="tabpanel" {% if form.pestana != 'montos' %}hidden{% endif %}>
+      <div class="rejilla rejilla-3">
+        {% for f in form.casillas_montos %}
+        <div class="campo{% if f.error %} invalido{% endif %}">
+          <label for="id_{{ f.campo }}">{{ f.etiqueta }}</label>
+          <input type="text" inputmode="decimal" name="{{ f.campo }}" id="id_{{ f.campo }}" value="{{ f.valor }}" placeholder="{{ f.placeholder }}">
+          {% if f.error %}<div class="error">{{ f.error }}</div>{% endif %}
+        </div>
+        {% endfor %}
+      </div>
+      <div class="acciones"><button class="btn btn-secundario" type="submit" name="accion" value="calcular">Calcular</button></div>
+    </div>
+
+    <div class="panel" data-panel="factores" role="tabpanel" {% if form.pestana != 'factores' %}hidden{% endif %}>
+      <div class="rejilla rejilla-2">
+        {% for f in form.casillas_factores %}
+        <div class="campo{% if f.error %} invalido{% endif %}">
+          <label for="id_{{ f.campo }}">{{ f.etiqueta }}</label>
+          <input type="text" inputmode="decimal" name="{{ f.campo }}" id="id_{{ f.campo }}" value="{{ f.valor }}" placeholder="{{ f.placeholder }}">
+          {% if f.error %}<div class="error">{{ f.error }}</div>{% endif %}
+        </div>
+        {% endfor %}
+      </div>
+      <div class="acciones"><button class="btn btn-primario" type="submit" name="accion" value="guardar">Guardar calificación</button></div>
+    </div>
+  </section>
+</form>
+{% endblock %}

@@ -1,0 +1,6 @@
+# Dependencias directas. requirements.txt fija también las transitivas.
+Django==5.2.20
+pymongo==4.20.2
+oracledb==26.2.0
+gunicorn==27.0.1
+python-dotenv==1.2.4
