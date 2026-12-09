@@ -1,3 +1,10 @@
+#Para que otra persona lo use después de clonarlo:
+
+1. Crear .venv e instalar requirements.txt.
+2. Ejecutar python scripts/init_env.py.
+3. Ejecutar manage.py migrate --settings=config.settings_local.
+4. Ejecutar manage.py cargar_demo --settings=config.settings_local y luego runserver --settings=config.settings_local.
+
 # Mantenedor de Calificaciones Tributarias — nuam
 
 Base ejecutable de la **fase 1** para Proyecto Integrado, Analista Programador, INACAP.
